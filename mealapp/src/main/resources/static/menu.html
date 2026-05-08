@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu - TastyBite</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar">
+    <h1><a href="index.html">🍽️ TastyBite</a></h1>
+    <div>
+        <a href="cart.html">🛒 Cart (<span id="cart-count">0</span>)</a>
+        <a href="orders.html">My Orders</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h2>Our Menu</h2>
+
+    <!-- Category filter buttons -->
+    <div class="category-btns">
+        <button onclick="loadMenu()">All</button>
+        <button onclick="loadMenu('Starter')">Starter</button>
+        <button onclick="loadMenu('Main Course')">Main Course</button>
+        <button onclick="loadMenu('Breakfast')">Breakfast</button>
+        <button onclick="loadMenu('Dessert')">Dessert</button>
+    </div>
+
+    <div id="menu-grid" class="menu-grid"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+    updateCartCount();
+
+    async function loadMenu(category) {
+        const url = category
+            ? `/api/menu/category/${category}`
+            : '/api/menu';
+        const res = await fetch(url);
+        const items = await res.json();
+
+        const grid = document.getElementById('menu-grid');
+        grid.innerHTML = '';
+
+        items.forEach(item => {
+            grid.innerHTML += `
+          <div class="menu-card">
+            <img src="${item.imageUrl}" alt="${item.name}">
+            <h3>${item.name}</h3>
+            <p>${item.description}</p>
+            <p class="price">₹${item.price}</p>
+            <span class="badge">${item.category}</span>
+            <button onclick="addToCart(${item.id}, '${item.name}', ${item.price})">
+              Add to Cart 🛒
+            </button>
+          </div>
+        `;
+        });
+    }
+
+    loadMenu(); // Load all on start
+</script>
+</body>
+</html>

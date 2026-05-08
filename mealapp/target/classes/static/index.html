@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TastyBite - Food Delivery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🍽️ TastyBite</h1>
+    <div>
+        <a href="menu.html">Menu</a>
+        <a href="cart.html">🛒 Cart (<span id="cart-count">0</span>)</a>
+        <a href="orders.html">My Orders</a>
+        <span id="user-name"></span>
+        <button id="logout-btn" onclick="logout()" style="display:none">Logout</button>
+    </div>
+</nav>
+
+<div class="hero">
+    <h2>Delicious Food, Delivered Fast! 🚀</h2>
+    <p>Order from the best meals in your city</p>
+    <a href="menu.html" class="btn-primary">Order Now</a>
+</div>
+
+<!-- Login Form -->
+<div id="login-section" class="form-container">
+    <h3>Login to your account</h3>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p>No account? <a href="#" onclick="showRegister()">Register here</a></p>
+    <p id="login-msg" class="msg"></p>
+</div>
+
+<!-- Register Form (hidden by default) -->
+<div id="register-section" class="form-container" style="display:none">
+    <h3>Create Account</h3>
+    <input type="text" id="reg-name" placeholder="Full Name">
+    <input type="email" id="reg-email" placeholder="Email">
+    <input type="password" id="reg-password" placeholder="Password">
+    <input type="text" id="reg-phone" placeholder="Phone">
+    <button onclick="register()">Register</button>
+    <p>Already have account? <a href="#" onclick="showLogin()">Login</a></p>
+    <p id="reg-msg" class="msg"></p>
+</div>
+
+<script src="app.js"></script>
+<script>
+    // Show logged in user
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (user) {
+        document.getElementById('user-name').textContent = 'Hi, ' + user.name;
+        document.getElementById('logout-btn').style.display = 'inline';
+        document.getElementById('login-section').style.display = 'none';
+    }
+    updateCartCount();
+
+    function showRegister() {
+        document.getElementById('login-section').style.display = 'none';
+        document.getElementById('register-section').style.display = 'block';
+    }
+    function showLogin() {
+        document.getElementById('register-section').style.display = 'none';
+        document.getElementById('login-section').style.display = 'block';
+    }
+
+    async function login() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const res = await fetch('/api/users/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email, password})
+        });
+        const data = await res.json();
+        if (res.ok) {
+            localStorage.setItem('user', JSON.stringify(data));
+            document.getElementById('login-msg').textContent = 'Login successful!';
+            location.reload();
+        } else {
+            document.getElementById('login-msg').textContent = data;
+        }
+    }
+
+    async function register() {
+        const body = {
+            name: document.getElementById('reg-name').value,
+            email: document.getElementById('reg-email').value,
+            password: document.getElementById('reg-password').value,
+            phone: document.getElementById('reg-phone').value
+        };
+        const res = await fetch('/api/users/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (res.ok) {
+            document.getElementById('reg-msg').textContent = 'Registered! Please login.';
+            showLogin();
+        } else {
+            document.getElementById('reg-msg').textContent = data;
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('user');
+        localStorage.removeItem('cart');
+        location.reload();
+    }
+</script>
+</body>
+</html>
